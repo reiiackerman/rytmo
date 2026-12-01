@@ -1,0 +1,34 @@
+{
+  "name": "rytmo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c auto \"bash scripts/run-api.sh\" \"vite --host 0.0.0.0\"",
+    "dev:web": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "setup": "bash scripts/setup.sh",
+    "build:native": "npm run build && cap sync android",
+    "android:setup-sdk": "bash scripts/setup-android-sdk.sh",
+    "android:apk": "bash scripts/build-apk.sh",
+    "api:url": "bash scripts/api-url.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.7"
+  }
+}
