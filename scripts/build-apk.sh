@@ -5,6 +5,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+# shellcheck disable=SC1091
+source "$ROOT_DIR/scripts/_jdk.sh"
+use_jdk21 || { echo "JDK 21 tidak ditemukan. Jalankan: npm run android:setup-sdk"; exit 1; }
+echo "Memakai JDK: $(java -version 2>&1 | head -1)"
+
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 if [[ ! -d "$ANDROID_HOME/platforms" ]]; then
   echo "Android SDK belum ada. Jalankan dulu: npm run android:setup-sdk"

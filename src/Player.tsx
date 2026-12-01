@@ -283,26 +283,13 @@ export default function Player({
 
   return (
     <aside className="player-dock" aria-label="Pemutar musik">
-      <div className="dock-video">
-        <div className="dock-holder" ref={holderRef} />
-        {(error || !validId) && (
-          <div className="dock-error" role="alert">
-            <strong>Lagu tidak bisa diputar</strong>
-            <p>{validId ? error : 'Video ID tidak valid.'}</p>
-            <div className="dock-error-actions">
-              <a href={youtubeUrl} target="_blank" rel="noreferrer">Buka di YouTube <ArrowUpRight size={14} /></a>
-              {hasNext && <button type="button" onClick={onNext}>Lagu berikutnya</button>}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="dock-body">
-        <div className="dock-meta">
+      <div className="dock-top">
+        <div className="dock-info">
           <div className="dock-titles">
             <strong title={track.title}>{track.title}</strong>
             <span>{track.artist}{track.album ? ` · ${track.album}` : ''}</span>
           </div>
+
           <div className="dock-actions">
             <button
               type="button"
@@ -319,8 +306,42 @@ export default function Player({
               <X size={17} />
             </button>
           </div>
+
+          <div className="transport">
+            <button type="button" className="icon-button" onClick={onPrev} disabled={!hasPrev} aria-label="Lagu sebelumnya">
+              <SkipBack size={19} fill="currentColor" />
+            </button>
+            <button type="button" className="play-button" onClick={togglePlay} disabled={!ready} aria-label={playing ? 'Jeda' : 'Putar'}>
+              {!ready || (buffering && !playing && !error) ? (
+                <LoaderCircle className="spin-dark" size={22} />
+              ) : playing ? (
+                <Pause size={22} fill="currentColor" />
+              ) : (
+                <Play size={22} fill="currentColor" />
+              )}
+            </button>
+            <button type="button" className="icon-button" onClick={onNext} disabled={!hasNext} aria-label="Lagu berikutnya">
+              <SkipForward size={19} fill="currentColor" />
+            </button>
+          </div>
         </div>
 
+        <div className="dock-video">
+          <div className="dock-holder" ref={holderRef} />
+          {(error || !validId) && (
+            <div className="dock-error" role="alert">
+              <strong>Lagu tidak bisa diputar</strong>
+              <p>{validId ? error : 'Video ID tidak valid.'}</p>
+              <div className="dock-error-actions">
+                <a href={youtubeUrl} target="_blank" rel="noreferrer">Buka di YouTube <ArrowUpRight size={14} /></a>
+                {hasNext && <button type="button" onClick={onNext}>Lagu berikutnya</button>}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="dock-bottom">
         <div className="dock-progress">
           <span>{formatTime(shownTime)}</span>
           <input
@@ -341,40 +362,20 @@ export default function Player({
           <span>{formatTime(duration)}</span>
         </div>
 
-        <div className="dock-controls">
-          <div className="transport">
-            <button type="button" className="icon-button" onClick={onPrev} disabled={!hasPrev} aria-label="Lagu sebelumnya">
-              <SkipBack size={19} fill="currentColor" />
-            </button>
-            <button type="button" className="play-button" onClick={togglePlay} disabled={!ready} aria-label={playing ? 'Jeda' : 'Putar'}>
-              {!ready || (buffering && !playing && !error) ? (
-                <LoaderCircle className="spin-dark" size={22} />
-              ) : playing ? (
-                <Pause size={22} fill="currentColor" />
-              ) : (
-                <Play size={22} fill="currentColor" />
-              )}
-            </button>
-            <button type="button" className="icon-button" onClick={onNext} disabled={!hasNext} aria-label="Lagu berikutnya">
-              <SkipForward size={19} fill="currentColor" />
-            </button>
-          </div>
-
-          <div className="volume">
-            <button type="button" className="icon-button" onClick={toggleMute} aria-label={muted ? 'Aktifkan suara' : 'Bisukan'}>
-              {volumeShown === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            </button>
-            <input
-              type="range"
-              className="range"
-              min={0}
-              max={100}
-              value={volumeShown}
-              style={{ '--p': `${volumeShown}%` } as CSSProperties}
-              aria-label="Volume"
-              onChange={(event) => changeVolume(Number(event.target.value))}
-            />
-          </div>
+        <div className="volume">
+          <button type="button" className="icon-button" onClick={toggleMute} aria-label={muted ? 'Aktifkan suara' : 'Bisukan'}>
+            {volumeShown === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </button>
+          <input
+            type="range"
+            className="range"
+            min={0}
+            max={100}
+            value={volumeShown}
+            style={{ '--p': `${volumeShown}%` } as CSSProperties}
+            aria-label="Volume"
+            onChange={(event) => changeVolume(Number(event.target.value))}
+          />
         </div>
       </div>
     </aside>

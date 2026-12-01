@@ -6,21 +6,21 @@ set -euo pipefail
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 TOOLS_ZIP="commandlinetools-linux-11076708_latest.zip"
 
-java_major() { java -version 2>&1 | head -1 | sed -E 's/.*"([0-9]+)[."].*/\1/'; }
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/_jdk.sh"
 
-if ! command -v java >/dev/null 2>&1 || [[ "$(java_major)" -lt 21 ]]; then
-  echo "JDK 21 belum aktif. Mencoba memasang lewat SDKMAN..."
+if ! use_jdk21; then
+  echo "JDK 21 tidak ditemukan. Mencoba memasang lewat SDKMAN..."
   if [[ -s "${SDKMAN_DIR:-$HOME/.sdkman}/bin/sdkman-init.sh" ]]; then
     # shellcheck disable=SC1091
     source "${SDKMAN_DIR:-$HOME/.sdkman}/bin/sdkman-init.sh"
     VERSION="$(sdk list java | grep -oE '21\.[0-9.]+-tem' | head -1 || true)"
     [[ -n "$VERSION" ]] && sdk install java "$VERSION" </dev/null || true
   fi
+  use_jdk21 || { echo "Gagal: butuh JDK 21. Pasang manual lalu ulangi."; exit 1; }
 fi
-if ! command -v java >/dev/null 2>&1 || [[ "$(java_major)" -lt 21 ]]; then
-  echo "Gagal: butuh JDK 21. Pasang manual (mis. sdk install java <versi 21-tem>) lalu ulangi."
-  exit 1
-fi
+echo "Memakai JDK: $(java -version 2>&1 | head -1)"
 
 mkdir -p "$ANDROID_HOME/cmdline-tools"
 if [[ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]]; then
